@@ -17,8 +17,18 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
-const db = getFirestore(app);
-const auth = getAuth(app);
+let db: any = null;
+try {
+    db = getFirestore(app);
+} catch (error) {
+    console.error("Firebase Firestore Initialization Error:", error);
+}
+let auth: any = null;
+try {
+    auth = getAuth(app);
+} catch (error) {
+    console.error("Firebase Auth Initialization Error:", error);
+}
 
 let analytics;
 

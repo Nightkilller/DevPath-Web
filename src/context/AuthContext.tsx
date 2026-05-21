@@ -99,6 +99,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const SUPER_ADMIN_EMAIL = 'devpathind.community@gmail.com';
 
     useEffect(() => {
+        if (!auth) {
+            setIsLoading(false);
+            return;
+        }
+
         // Ensure persistence is set to local
         setPersistence(auth, browserLocalPersistence).catch((error) => {
             console.error("Error setting persistence:", error);
@@ -332,6 +337,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     const login = async (email: string, pass: string) => {
+        if (!auth) throw new Error("Firebase auth is not initialized. Please check your configuration.");
         // Generate Session ID
         const sessionId = crypto.randomUUID();
         localStorage.setItem('devpath_session_id', sessionId);
@@ -372,11 +378,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const logout = async () => {
         localStorage.removeItem('devpath_session_id');
         setIsAdminVerified(false);
-        await signOut(auth);
+        if (auth) {
+            await signOut(auth);
+        }
     };
 
     const updateUserProfile = async (data: Partial<User>) => {
-        if (!user || !auth.currentUser) return;
+        if (!user || !auth || !auth.currentUser) return;
         if (user.email === 'devpathind.community@gmail.com') return; // Super Admin Guard
 
         try {
